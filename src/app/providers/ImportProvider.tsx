@@ -15,7 +15,7 @@
 import React, {createContext, useCallback, useContext} from 'react';
 import {Alert} from 'react-native';
 import type {FilePicker} from 'core/ports';
-import type {LibraryEntry, SharedCharacterBody} from 'core/share';
+import type {LibraryEntry} from 'core/share';
 import {importHdc, type ImportResult} from 'infra/import';
 import {isZip, receiveCharacter, type ConflictChoice, type ReceiveResult} from 'infra/share';
 import {useRepositories} from 'app/providers/RepositoriesProvider';
@@ -33,8 +33,11 @@ import {canDisplayCharacter} from 'app/screens/characterSheet';
  */
 type ImportCharacter = () => Promise<ImportResult | null>;
 
-/** Asked when a received character's id is already in the library. */
-export type ResolveConflict = (existing: LibraryEntry, incoming: SharedCharacterBody) => Promise<ConflictChoice>;
+/**
+ * Asked when an incoming character would land on one already in the library: a received `.hsm`
+ * whose id is taken, or a `.hdc` whose file-name id belongs to a different character.
+ */
+export type ResolveConflict = (existing: LibraryEntry, incoming: LibraryEntry) => Promise<ConflictChoice>;
 
 const ImportContext = createContext<ImportCharacter | null>(null);
 
@@ -52,8 +55,10 @@ export const alertConflict: ResolveConflict = (existing, incoming) =>
         Alert.alert(
             'Already in your library',
             sameName
-                ? `You already have "${existing.name}". Keep both, or replace yours with the one you received?`
-                : `This is a newer copy of "${existing.name}" (now called "${incoming.name}"). Keep both, or replace yours?`,
+                ? `You already have "${existing.name}". Keep both, or replace yours with this one?`
+                : // Neutral on purpose: for a `.hsm` a new name is usually a rename, but for a `.hdc` it is
+                  // usually a different character whose file happens to share a name.
+                  `Importing "${incoming.name}" would replace "${existing.name}". Keep both, or replace "${existing.name}"?`,
             [
                 {text: 'Cancel', style: 'cancel', onPress: () => resolve('cancel')},
                 {text: 'Replace', style: 'destructive', onPress: () => resolve('replace')},
@@ -105,7 +110,7 @@ export function ImportProvider({filePicker, resolveConflict = alertConflict, chi
         }
 
         if (!isZip(file.bytes)) {
-            return importHdc(file.bytes, file.name, repositories);
+            return importHdc(file.bytes, file.name, repositories, {resolveConflict});
         }
 
         const result = await receiveCharacter(file.bytes, repositories, {
