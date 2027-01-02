@@ -2,8 +2,8 @@
 Copyright 2018-Present Philip J. Guinchard — Apache-2.0
 
 Notes for **2.10.0** (versionCode 73, iOS build 1). One feature, character sharing
-(#71), and two fixes, one of which was quietly losing data. No schema change (stays
-at 8), no cost changes.
+(#71), and three fixes, two of which were quietly losing data (#72, #95). No schema
+change (stays at 8), no cost changes.
 
 Before shipping, decide these:
 
@@ -24,7 +24,8 @@ Before shipping, decide these:
    same archetype as a surviving character.
 
 Field limits: Play "What's new" is **500 characters**, App Store is **4000**. Both
-render as plain text, with no markdown.
+render as plain text, with no markdown. Play keeps line breaks as typed, so its block
+below has one sentence per line: paste it as is.
 -->
 
 # 2.10.0 — release notes
@@ -32,11 +33,10 @@ render as plain text, with no markdown.
 ## Play Console — "What's new" (≤500 characters)
 
 ```
-Share your characters. Open one, tap Share, and send it by Quick Share, email,
-Drive or any app. On the other phone, Import opens it, portrait and all.
+Share your characters. Open one, tap Share, and send it by Quick Share, email, Drive or any app. On the other phone, Import opens it, portrait and all.
 
-Fixed: rolling a random character after deleting one could replace a character
-you had saved.
+Fixed: importing a HERO Designer file could replace a different character.
+Fixed: rolling a random character after deleting one could replace a character you had saved.
 Fixed: New could reopen a character you had cancelled or already saved.
 
 No character's cost changes.
@@ -63,6 +63,10 @@ could not be recovered. That can no longer happen.
 Fixed: tapping New could bring back a character you had cancelled, or one you had
 already saved. Saving it again made a duplicate. New now always starts empty, and
 cancelling an edit to a character you built really does throw the changes away.
+
+Fixed: importing a HERO Designer file could replace a different character already
+on your phone, with no warning, when two files had names the app read the same
+way. It now asks first, just as it does for a shared character.
 
 No character's cost changes.
 ```
@@ -121,6 +125,25 @@ Now each visit starts from scratch: New is empty, and Edit opens what's saved.
 Moving between the character and one of its traits still keeps everything you've
 typed.
 
+## Fixed: an import could replace a different character
+
+A character imported from HERO Designer gets an id made from its file name, and
+importing onto an id that's taken replaced what was there, without asking. That's
+meant for re-importing a file you've updated. But two different files could end up
+with the same id:
+
+- **On iPhone and iPad, the file picker sometimes reports no name.** The app fell
+  back to the same placeholder every time, so each such import replaced the last.
+  A player on an iPad reported it.
+- **A file name with no Latin letters or digits** (`李小龍.hdc`, for example) was
+  reduced to the same placeholder. This affected Android too.
+
+Now the id falls back to the character's name, and if the id still belongs to a
+different character, or to one you rolled or built in the app, it asks: **Import as
+copy**, **Replace** or **Cancel**, the same prompt a shared character gets.
+Re-importing the same character still updates it without asking. **As with the
+random-character fix, this doesn't bring back a character already replaced.**
+
 ## Under the hood
 
 None of these changes how the app behaves. Testers can ignore this section.
@@ -130,8 +153,8 @@ None of these changes how the app behaves. Testers can ignore this section.
   never reachable, but it's gone now.
 - **react-native-blob-util 0.24.12**, which drops an unused dependency that was
   flagged by a security advisory.
-- **Build tooling** (React Native CLI 20) and a round of dependency security
-  updates. No change to what ships to the phone beyond the two above.
+- **Build tooling** (React Native CLI 20) and two rounds of dependency security
+  updates (the second, #94, on 2027-01-02). No change to what ships to the phone beyond the two above.
 
 ## What to check
 
@@ -143,5 +166,8 @@ None of these changes how the app behaves. Testers can ignore this section.
 3. **iPhone: AirDrop a character, and Save one to Files.** This is the part least
    tested before release.
 4. **New → type a name → Cancel → New.** The form should be empty.
-5. **Totals should be identical to 2.9.1.** If a number moved, that's a regression,
+5. **Import two different HERO Designer files with the same name** (rename both
+   to `x.hdc`). The second should ask, and Import as copy should give "Name (2)".
+   Re-importing the same file should update it without asking.
+6. **Totals should be identical to 2.9.1.** If a number moved, that's a regression,
    and we want to hear about it.
