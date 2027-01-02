@@ -1,7 +1,7 @@
 # Dependency audit
 
-> Snapshot: **2026-11-08**, against `npm audit` on `master` at `75dc50e` (react-native 0.79.2,
-> CLI 20.2.0). Earlier snapshots: 2026-11-07 (25), 2026-09-14 (24). Re-run `npm audit` and
+> Snapshot: **2027-01-02**, against `npm audit` on `master` at `56779c3` (react-native 0.79.2,
+> CLI 20.2.0). Earlier snapshots: 2026-11-08 (19), 2026-11-07 (25), 2026-09-14 (24). Re-run `npm audit` and
 > revisit this file whenever the numbers move.
 
 ## Read this before running `npm audit fix`
@@ -48,11 +48,26 @@ Every other Dependabot PR is still worth reading rather than merging on a green 
 (CLI 18 → 20) was merged only after confirming `react-native config` (the autolinking that
 Gradle and the Podfile both read) was identical across all seven native modules.
 
-## Current state: 19 advisories, 0 critical, 1 high
+## Current state: 10 advisories, 0 critical, 1 high
 
 **No advisory touches code that ships in the app.** Everything left is build, lint, test or
 dev-server tooling that never reaches a phone, and nearly all of it is waiting on the
 react-native upgrade.
+
+### Fixed in the 2027-01-02 snapshot
+
+Seven weeks of new advisories took the count from 19 to 16 packages (1 critical, 3 high). All of
+them had in-range fixes. `npm update <pkg> --package-lock-only`, no `package.json` change, no
+package added or removed, and no nested react-native. None of it reaches a phone.
+
+| Package | Change | Why |
+|---|---|---|
+| `cross-spawn` | 7.0.6 → 7.1.2 | **Critical** ×3 ([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) et al.), command and argument injection, **Windows only**. Reached through eslint and execa. |
+| `ws` | 6.2.4 → 6.2.9, 7.5.11 → 7.5.16 | High, five DoS advisories. Node-side only: metro, the dev middleware and `react-devtools-core`. react-native declares `ws@^6` but its `Libraries/` never imports it; the app's WebSocket is the native one. |
+| `js-yaml` | 3.15.2 → 3.16.1, 4.3.2 → 4.4.1 | High, [GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j). metro-config and istanbul. |
+| `semver` | 6.3.1 → 6.3.2, 7.8.5 → 7.8.6 | Moderate ReDoS, [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6). CLI, Babel, jest. |
+| `terser` | 5.49.0 → 5.51.4 | Moderate, [GHSA-6jpm-p5cq-9q44](https://github.com/advisories/GHSA-6jpm-p5cq-9q44), input `sourcesContent` leaking into output sourcemaps. It is metro's release minifier, but the only input is our own source. |
+| `fast-xml-parser` | 5.12.0 → 5.12.2 | Moderate ReDoS, [GHSA-7cfw-w2rf-f3jc](https://github.com/advisories/GHSA-7cfw-w2rf-f3jc). CLI's Android config reader. |
 
 ### Fixed since the 2026-09-14 snapshot
 
