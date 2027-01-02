@@ -140,7 +140,9 @@ android {
         //            Adds react-native-share, a native module (iOS needs `pod install`).
         //            Fixes: a newly generated character could silently overwrite a saved
         //            one after a delete (#72), and New could reopen an abandoned or
-        //            already-saved draft (#84). No schema change (stays at 8), no cost changes.
+        //            already-saved draft (#84), and a .hdc import could silently replace a
+        //            different character whose file name reduced to the same id (#95).
+        //            No schema change (stays at 8), no cost changes.
         versionCode 73
         versionName "2.10.0"
     }
