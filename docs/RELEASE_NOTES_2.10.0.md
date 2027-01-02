@@ -1,9 +1,16 @@
 <!--
 Copyright 2018-Present Philip J. Guinchard — Apache-2.0
 
-Notes for **2.10.0** (versionCode 73, iOS build 1). One feature, character sharing
+Notes for **2.10.0** (versionCode 73, iOS build 2; build 1 was rejected in processing for a
+missing photo-library purpose string, ITMS-90683, see below). One feature, character sharing
 (#71), and three fixes, two of which were quietly losing data (#72, #95). No schema
 change (stays at 8), no cost changes.
+
+**ITMS-90683 (iOS build 1).** react-native-share's Instagram path requests photo-library
+access, and Apple scans the binary for the API, not for whether it runs. This app never takes
+that path (it shares `.hsm` files), but the purpose strings are required regardless. Build 2
+adds `NSPhotoLibraryUsageDescription` and `NSPhotoLibraryAddUsageDescription`. Android is
+unaffected: the 73 bundle stands.
 
 Before shipping, decide these:
 

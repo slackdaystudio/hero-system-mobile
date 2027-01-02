@@ -34,6 +34,10 @@
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string></string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>HERO System Mobile only saves to your photo library if you share a character to an app, such as Instagram, that needs it saved to Photos first.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>HERO System Mobile only uses your photo library if you share a character to an app, such as Instagram, that needs it saved to Photos first. Characters themselves are shared as files.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIRequiredDeviceCapabilities</key>
