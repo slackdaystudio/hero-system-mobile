@@ -14,4 +14,4 @@
 
 export {decodeCharacterXml} from './decodeCharacterXml';
 export {parseHdc} from './hdcParser';
-export {characterId, importHdc, type ImportResult} from './importCharacter';
+export {characterId, importHdc, type ImportConflictChoice, type ImportOptions, type ImportResult} from './importCharacter';

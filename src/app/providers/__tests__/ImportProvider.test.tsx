@@ -106,6 +106,18 @@ describe('ImportProvider — one button, two kinds of file', () => {
         expect(await repos.characters.list()).toHaveLength(2);
     });
 
+    it('a .hdc that would replace a different character asks first, through the same prompt', async () => {
+        const repos = library();
+        await importHdc(hdc(), 'character.hdc', repos);
+        const bridget = new Uint8Array(readFileSync(join(RAW_DIR, 'Bridget.hdc')));
+        const resolveConflict = jest.fn<ReturnType<ResolveConflict>, Parameters<ResolveConflict>>(async () => 'cancel');
+
+        expect(await runImport(repos, picking('character.hdc', bridget), resolveConflict)).toBeNull();
+        expect(resolveConflict).toHaveBeenCalledTimes(1);
+        expect(resolveConflict.mock.calls[0][0]).toMatchObject({id: 'character.hsmc', name: 'Defensor'});
+        expect(await repos.characters.list()).toHaveLength(1);
+    });
+
     it('cancelling the picker is null, not an error', async () => {
         expect(await runImport(library(), picking('x', null))).toBeNull();
     });
@@ -184,7 +196,9 @@ describe('alertConflict — the device prompt', () => {
     });
 
     it('names both characters when the incoming one has been renamed', () => {
-        expect(prompt('Brick', 'Fire Brick').message).toMatch(/"Brick".*"Fire Brick"/);
+        const {message} = prompt('Brick', 'Fire Brick');
+        expect(message).toContain('"Brick"');
+        expect(message).toContain('"Fire Brick"');
         expect(prompt('Brick', 'Brick').message).toMatch(/"Brick"/);
     });
 });

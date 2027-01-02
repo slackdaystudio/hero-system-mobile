@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import {filePathFromUri} from '../fileUri';
+import {filePathFromUri, nameFromUri} from '../fileUri';
 
 describe('filePathFromUri', () => {
     it('strips the file:// scheme', () => {
@@ -34,5 +34,27 @@ describe('filePathFromUri', () => {
 
     it('falls back to the raw path on a malformed escape rather than throwing', () => {
         expect(filePathFromUri('file:///cache/100%.hdc')).toBe('/cache/100%.hdc');
+    });
+});
+
+describe('nameFromUri — the picker reported no name', () => {
+    it('takes the decoded last segment', () => {
+        expect(nameFromUri('file:///private/var/mobile/Containers/Data/tmp/Inbox/Jay%20Kwon.hdc')).toBe('Jay Kwon.hdc');
+        expect(nameFromUri('file:///tmp/%E6%9D%8E%E5%B0%8F%E9%BE%8D.hdc')).toBe('李小龍.hdc');
+        expect(nameFromUri('content://com.android.providers.downloads.documents/document/msf%3A42')).toBe('msf:42');
+    });
+
+    it('ignores a query, a fragment and a trailing slash', () => {
+        expect(nameFromUri('file:///tmp/Brick.hdc?x=1#y')).toBe('Brick.hdc');
+        expect(nameFromUri('file:///tmp/Brick.hdc/')).toBe('Brick.hdc');
+    });
+
+    it('is null when there is no name to take', () => {
+        expect(nameFromUri('')).toBeNull();
+        expect(nameFromUri('file://')).toBeNull();
+    });
+
+    it('keeps a malformed escape raw rather than throwing', () => {
+        expect(nameFromUri('file:///tmp/100%.hdc')).toBe('100%.hdc');
     });
 });

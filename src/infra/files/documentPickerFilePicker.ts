@@ -14,7 +14,7 @@
 
 import {errorCodes, isErrorWithCode, keepLocalCopy, pick, types} from '@react-native-documents/picker';
 import type {FilePicker, PickedFile} from 'core/ports';
-import {filePathFromUri} from './fileUri';
+import {filePathFromUri, nameFromUri} from './fileUri';
 import type {FileSystem} from './fileSystem';
 
 /**
@@ -40,7 +40,10 @@ export function createDocumentPickerFilePicker(fileSystem: FileSystem): FilePick
                 return null;
             }
 
-            const name = picked.name ?? 'character.hdc';
+            // iOS reports no name when it can't read the file's metadata. Fall back to the URI's last
+            // segment, which is the file name on both platforms, before the constant — the import id
+            // is derived from this name, and a constant here made every such import collide.
+            const name = picked.name ?? nameFromUri(picked.uri) ?? 'character.hdc';
             const [copy] = await keepLocalCopy({files: [{uri: picked.uri, fileName: name}], destination: 'cachesDirectory'});
             if (copy.status !== 'success') {
                 throw new Error(copy.copyError ?? 'Could not read the selected file');

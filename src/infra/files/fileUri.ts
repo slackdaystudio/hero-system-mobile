@@ -28,3 +28,25 @@ export function filePathFromUri(uri: string): string {
         return withoutScheme;
     }
 }
+
+/**
+ * The file name at the end of a URI, percent-decoded, or null if there isn't one. Used when a
+ * picker reports no display name: `content://` URIs on Android often end in an opaque id rather
+ * than a name, but that is still better than a constant, and on iOS the segment is the name.
+ */
+export function nameFromUri(uri: string): string | null {
+    const segment =
+        uri
+            .replace(/[?#].*$/, '')
+            .replace(/\/+$/, '')
+            .split('/')
+            .pop() ?? '';
+    let name = segment;
+    try {
+        name = decodeURIComponent(segment);
+    } catch {
+        // Malformed %-sequence: keep it raw.
+    }
+
+    return name.trim() === '' || /^[a-z][a-z0-9+.-]*:$/i.test(name) ? null : name;
+}
